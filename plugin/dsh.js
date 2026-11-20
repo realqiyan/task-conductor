@@ -25,7 +25,8 @@ export async function apply(ctx, config = {}) {
   const prefix = "mcp__" + serverName + "__";
   const states = new Map();
   let closed = false;
-  const eligible = agent => ctx.agents.roots().includes(agent) && agent.session.header.origin !== "subagent";
+  const eligible = agent => agent.session.header.origin !== "subagent" &&
+    (ctx.agents.roots?.() ?? ctx.agents.list()).includes(agent);
   const live = state => state && !closed && states.get(state.agent) === state && !state.controller.signal.aborted;
 
   // 子会话不能借用父会话的连接、工作目录或通知身份。
@@ -76,9 +77,11 @@ export async function apply(ctx, config = {}) {
           const args = ["mcp", "--notification-file", file];
           if (env.TASK_CONDUCTOR_PREFLIGHT_HOME) args.push("--home", env.TASK_CONDUCTOR_PREFLIGHT_HOME);
           signal.throwIfAborted();
-          state.mcp = scope.plugin(McpClient, McpClient.Config({ serverName, transport: "stdio",
+          const config = { serverName, transport: "stdio",
             command: env.TASK_CONDUCTOR_PREFLIGHT_COMMAND ?? "task-conductor", args,
-            cwd: state.agent.session.header.cwd, failOnStartupError: true }));
+            cwd: state.agent.session.header.cwd, failOnStartupError: true };
+          const schema = McpClient.Config;
+          state.mcp = scope.plugin(McpClient, typeof schema === "function" ? schema(config) : schema.parse(config));
           await state.mcp;
           signal.throwIfAborted();
           if (!live(state)) throw new Error("dsh 会话已关闭");
@@ -141,5 +144,5 @@ export async function apply(ctx, config = {}) {
     },
   });
   ctx.on("agent/created", async ({ agent, signal }) => { await open(agent, signal); });
-  for (const agent of ctx.agents.roots()) await open(agent);
+  for (const agent of ctx.agents.roots?.() ?? ctx.agents.list()) await open(agent);
 }

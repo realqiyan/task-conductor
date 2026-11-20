@@ -19,7 +19,7 @@ pi install npm:task-conductor-plugin
 将 `existing-profile` 替换为已有目标 profile，tarball 使用[本地打包](#未发布资产的本地验收)的输出路径：
 
 ```bash
-dsh plugin --profile existing-profile add /absolute/path/to/task-conductor-plugin-0.2.0.tgz
+dsh plugin --profile existing-profile add /absolute/path/to/task-conductor-plugin-0.2.1.tgz
 ```
 
 从目标项目目录启动该 profile，调用 `/using-task-conductor` 或用原生 `skill` 工具加载引导。插件为每个根会话建立 MCP，任务默认目录取自该会话的启动目录；子代理须由主会话提交任务。服务尚未准备时仍可使用技能。
@@ -66,7 +66,7 @@ TASK_CONDUCTOR_SOURCE="$(pwd -P)"
 pi install "$TASK_CONDUCTOR_SOURCE/plugin"
 
 node scripts/pack-plugin.mjs /absolute/artifacts
-dsh plugin --profile existing-profile add /absolute/artifacts/task-conductor-plugin-0.2.0.tgz
+dsh plugin --profile existing-profile add /absolute/artifacts/task-conductor-plugin-0.2.1.tgz
 
 MARKETPLACE="$(node scripts/create-plugin-marketplace.mjs)"
 claude plugin marketplace add "$MARKETPLACE"

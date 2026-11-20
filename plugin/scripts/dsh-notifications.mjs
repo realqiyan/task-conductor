@@ -30,13 +30,17 @@ function messageIds(message, origin) {
 export class DshDeliveryReceipts {
   offset = 0;
   ids = new Set();
-  constructor(agent) { this.agent = agent; }
+  constructor(agent, ctx = agent.ctx) {
+    this.agent = agent;
+    this.ctx = ctx;
+  }
   refresh() {
     this.pending = (this.pending ?? Promise.resolve()).catch(() => {}).then(() => this.read());
     return this.pending;
   }
   async read() {
-    const { session, ctx } = this.agent;
+    const { session } = this.agent;
+    const ctx = this.ctx;
     const end = session.seq;
     if (!await ctx.sessions.flush(session)) throw new Error("dsh 会话没有持久化屏障");
     const handle = await ctx.sessionPersistence.open(session.id, "read");
@@ -76,7 +80,7 @@ export class DshNotifications {
   constructor(ctx, agent, file, env) {
     this.ctx = ctx; this.agent = agent; this.file = file; this.env = env;
     this.cwd = agent.session.header.cwd;
-    this.receipts = new DshDeliveryReceipts(agent);
+    this.receipts = new DshDeliveryReceipts(agent, ctx);
   }
   check() { this.controller.signal.throwIfAborted(); }
   async start() {

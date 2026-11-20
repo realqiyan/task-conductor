@@ -22,7 +22,7 @@ dsh 使用本地插件 tarball。在源码仓库根目录打包，输出目录�
 
 ```bash
 node scripts/pack-plugin.mjs /absolute/artifacts
-dsh plugin --profile existing-profile add /absolute/artifacts/task-conductor-plugin-0.2.0.tgz
+dsh plugin --profile existing-profile add /absolute/artifacts/task-conductor-plugin-0.2.1.tgz
 ```
 
 从目标项目目录重开 profile。服务本地构建、源码插件安装及开发 marketplace 见[宿主接入说明](https://github.com/realqiyan/task-conductor/blob/master/docs/host-integrations.md#未发布资产的本地验收)。
